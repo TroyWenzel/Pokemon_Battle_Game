@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokeDex</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Firebase Config -->
+    <script src="scripts/firebase/config.js" defer></script>
+    <script src="scripts/firebase/auth.js" defer></script>
+    
+    <!-- Main Script -->
+    <script src="scripts/main.js" defer></script>
+    <script src="scripts/logout.js" defer></script>
+    <script src="scripts/teamBuilder.js" defer></script>
+
+    <!-- Move System (for team editing) -->
+    <script src="scripts/battle/movesData.js"></script>
+    <script src="scripts/battle/pokemonMoves.js"></script>
+    <script src="scripts/moveTrainingUI.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication status
+            firebase.auth().onAuthStateChanged((user) => {
+                if (user) {
+                    // User is signed in
+                    const userNameElement = document.getElementById('userName');
+                    if (userNameElement) {
+                        userNameElement.textContent = user.email.split('@')[0];
+                    }
+                    
+                    // Show logout button
+                    const logoutBtn = document.getElementById('logoutBtn');
+                    if (logoutBtn) {
+                        logoutBtn.style.display = 'flex';
+                    }
+                } else {
+                    // User is signed out
+                    const logoutBtn = document.getElementById('logoutBtn');
+                    if (logoutBtn) {
+                        logoutBtn.style.display = 'none';
+                    }
+                    
+                    // Redirect to login if on protected pages
+                    const protectedPages = ['myTeam.html', 'battle.html'];
+                    if (protectedPages.includes(window.location.pathname.split('/').pop())) {
+                        window.location.href = 'login.html';
+                    }
+                }
+            });
+            
+            // Logout button handler
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    firebase.auth().signOut().then(() => {
+                        window.location.href = 'index.html';
+                    });
+                });
+            }
+        });
+    </script>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <h1>Pokémon Pokédex</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> Pokédex</a>
+                <a href="myTeam.html" class="nav-link"><i class="fas fa-users"></i> My Team</a>
+                <a href="battle.html" class="nav-link"><i class="fas fa-fist-raised"></i> Battle</a>
+                <div class="user-menu">
+                    <span id="userName">Guest</span>
+                    <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <form>
+            <input type="text" id="searchBar" placeholder="Pokemon Name or ID"/>
+            <button type="submit">Search</button>
+        </form>
+        <div class="card-container">
+            
+        </div>
+        <div class="navigation-buttons">
+            <button id="prevBtn">← Previous</button> 
+            <button id="nextBtn">Next →</button>
+        </div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    if (typeof authManager !== 'undefined') {
+                        await authManager.logout();
+                        window.location.reload();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
